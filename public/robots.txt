@@ -1,0 +1,13 @@
+# Allow all crawlers
+User-agent: *
+Allow: /
+
+# Disallow Next.js specific directories
+Disallow: /_next/static/
+Disallow: /_next/image/
+
+# Disallow API routes (optional - uncomment if you want to block)
+# Disallow: /api/
+
+# Sitemap location
+Sitemap: https://lovelanguagequiz.io/sitemap.xml
