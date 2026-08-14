@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import confetti from 'canvas-confetti'
 import type { Locale } from '@/i18n/config'
+import QuizQuestionView from '@/components/QuizQuestionView'
+import QuizIntroQuestionView from '@/components/QuizIntroQuestionView'
 
 interface Question {
   id: number
@@ -58,7 +60,9 @@ const translations = {
     yourPrimaryLang: 'Your Primary Love Language',
     shareOn: 'Share on:',
     copyLink: 'Copy Link',
-    copiedToClipboard: '✓ Copied to clipboard!'
+    copiedToClipboard: '✓ Copied to clipboard!',
+    back: 'Back',
+    chooseHint: 'Choose the option that feels most true — even if more than one feels like you.'
   },
   de: {
     quizCompleted: 'Quiz abgeschlossen!',
@@ -86,7 +90,9 @@ const translations = {
     yourPrimaryLang: 'Deine primäre Liebessprache',
     shareOn: 'Teilen auf:',
     copyLink: 'Link kopieren',
-    copiedToClipboard: '✓ In Zwischenablage kopiert!'
+    copiedToClipboard: '✓ In Zwischenablage kopiert!',
+    back: 'Zurück',
+    chooseHint: 'Wähle die Antwort, die sich am ehesten richtig anfühlt — auch wenn mehrere zu dir passen.'
   },
   fr: {
     quizCompleted: 'Quiz terminé !',
@@ -114,7 +120,9 @@ const translations = {
     yourPrimaryLang: 'Votre langage d\'amour principal',
     shareOn: 'Partager sur :',
     copyLink: 'Copier le lien',
-    copiedToClipboard: '✓ Copié dans le presse-papiers !'
+    copiedToClipboard: '✓ Copié dans le presse-papiers !',
+    back: 'Retour',
+    chooseHint: 'Choisissez la réponse qui vous ressemble le plus — même si plusieurs vous correspondent.'
   },
   es: {
     quizCompleted: '¡Test completado!',
@@ -142,7 +150,9 @@ const translations = {
     yourPrimaryLang: 'Tu lenguaje del amor principal',
     shareOn: 'Compartir en:',
     copyLink: 'Copiar enlace',
-    copiedToClipboard: '✓ ¡Copiado al portapapeles!'
+    copiedToClipboard: '✓ ¡Copiado al portapapeles!',
+    back: 'Volver',
+    chooseHint: 'Elige la opción que sientas más verdadera, aunque varias encajen contigo.'
   },
   ru: {
     quizCompleted: 'Тест завершён!',
@@ -170,7 +180,9 @@ const translations = {
     yourPrimaryLang: 'Ваш основной язык любви',
     shareOn: 'Поделиться:',
     copyLink: 'Копировать ссылку',
-    copiedToClipboard: '✓ Скопировано!'
+    copiedToClipboard: '✓ Скопировано!',
+    back: 'Назад',
+    chooseHint: 'Выберите самый близкий вам вариант — даже если подходят сразу несколько.'
   }
 }
 
@@ -340,8 +352,6 @@ export default function LoveLanguageQuizClient({ lang, questions, descriptions }
       setTimeout(() => setShowCopyNotification(false), 3000)
     }
   }
-
-  const progress = ((currentQuestion + 1) / questions.length) * 100
 
   if (showResult && results.length > 0) {
     const primaryLanguage = results[0].language
@@ -602,110 +612,53 @@ export default function LoveLanguageQuizClient({ lang, questions, descriptions }
     )
   }
 
+  if (currentQuestion === 0) {
+    const introTitle = lang === 'en' ? 'Love Language Quiz' :
+      lang === 'de' ? 'Liebessprachen-Quiz' :
+      lang === 'fr' ? 'Quiz Langages d\'Amour' :
+      lang === 'es' ? 'Test de Lenguajes del Amor' :
+      'Тест языков любви'
+    const introDescription = lang === 'en' ? 'Discover how you express and receive love. Understanding your love language can transform your relationships and help you connect more deeply with those you care about.' :
+      lang === 'de' ? 'Entdecke, wie du Liebe ausdrückst und empfängst. Das Verständnis deiner Liebessprache kann deine Beziehungen transformieren.' :
+      lang === 'fr' ? 'Découvrez comment vous exprimez et recevez l\'amour. Comprendre votre langage d\'amour peut transformer vos relations.' :
+      lang === 'es' ? 'Descubre cómo expresas y recibes amor. Comprender tu lenguaje del amor puede transformar tus relaciones.' :
+      'Узнайте, как вы выражаете и получаете любовь. Понимание вашего языка любви может изменить ваши отношения.'
+
+    return (
+      <QuizIntroQuestionView
+        title={introTitle}
+        description={introDescription}
+        questionLabel={t.question}
+        backLabel={t.back}
+        hint={t.chooseHint}
+        questionNumber={1}
+        totalQuestions={questions.length}
+        question={questions[0].text}
+        options={questions[0].options}
+        onSelect={handleAnswer}
+        onBack={() => window.location.assign(buildPath('/'))}
+      />
+    )
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rose-50 via-pink-50 to-purple-50 py-4 md:py-6">
-      <div className="max-w-4xl mx-auto px-4">
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl p-4 md:p-6 border border-rose-100">
-          {currentQuestion === 0 && (
-            <div className="mb-6 text-center pb-6 border-b-2 border-gradient-to-r from-rose-200 via-pink-200 to-purple-200">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full mb-4 shadow-xl animate-pulse">
-                <span className="text-4xl">💕</span>
-              </div>
-              <h1 className="text-3xl md:text-4xl font-extrabold mb-3 bg-gradient-to-r from-rose-600 via-pink-600 to-purple-600 bg-clip-text text-transparent leading-tight">
-                {lang === 'en' ? 'Love Language Quiz' :
-                  lang === 'de' ? 'Liebessprachen-Quiz' :
-                  lang === 'fr' ? 'Quiz Langages d\'Amour' :
-                  lang === 'es' ? 'Test de Lenguajes del Amor' :
-                  'Тест языков любви'}
-              </h1>
-              <p className="text-base md:text-lg text-gray-700 leading-relaxed max-w-2xl mx-auto mb-5 font-medium">
-                {lang === 'en' ? 'Discover how you express and receive love. Understanding your love language can transform your relationships and help you connect more deeply with those you care about.' :
-                  lang === 'de' ? 'Entdecke, wie du Liebe ausdrückst und empfängst. Das Verständnis deiner Liebessprache kann deine Beziehungen transformieren.' :
-                  lang === 'fr' ? 'Découvrez comment vous exprimez et recevez l\'amour. Comprendre votre langage d\'amour peut transformer vos relations.' :
-                  lang === 'es' ? 'Descubre cómo expresas y recibes amor. Comprender tu lenguaje del amor puede transformar tus relaciones.' :
-                  'Узнайте, как вы выражаете и получаете любовь. Понимание вашего языка любви может изменить ваши отношения.'}
-              </p>
-            </div>
-          )}
-
-          <div className="mb-4">
-            <div className="flex justify-between items-center mb-2">
-              <div className="flex items-center gap-2">
-                <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-rose-400 to-pink-500 rounded-full shadow-md">
-                  <span className="text-white font-bold text-xs">{currentQuestion + 1}</span>
-                </div>
-                <div>
-                  <h2 className="text-sm font-bold text-gray-800">
-                    {t.question} {currentQuestion + 1} {t.of} {questions.length}
-                  </h2>
-                </div>
-              </div>
-              <span className="text-lg font-bold bg-gradient-to-r from-rose-600 to-pink-600 bg-clip-text text-transparent">
-                {progress.toFixed(0)}%
-              </span>
-            </div>
-            <div className="relative w-full bg-gradient-to-r from-gray-100 to-gray-200 rounded-full h-2 overflow-hidden shadow-inner">
-              <div
-                className="absolute inset-y-0 left-0 bg-gradient-to-r from-rose-400 via-pink-500 to-purple-500 rounded-full transition-all duration-500 ease-out shadow-lg"
-                style={{ width: `${progress}%` }}
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-shimmer"></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mb-4 text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-rose-100 to-pink-100 rounded-xl mb-3 shadow-md">
-              <span className="text-3xl">💗</span>
-            </div>
-            <h3 className="text-xl md:text-2xl font-bold mb-2 text-gray-900 leading-tight">
-              {questions[currentQuestion].text}
-            </h3>
-          </div>
-
-          <div className="space-y-2 mb-4">
-            {questions[currentQuestion].options.map((option, index) => (
-              <button
-                key={index}
-                onClick={() => handleAnswer(option.language)}
-                className="group relative w-full text-left p-3 md:p-4 bg-gradient-to-br from-white to-gray-50 border-2 border-gray-200 rounded-xl hover:border-rose-400 hover:shadow-lg transition-all duration-300 hover:scale-[1.01] overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-br from-rose-50/0 to-pink-50/0 group-hover:from-rose-50 group-hover:to-pink-50 transition-all duration-300"></div>
-                <div className="relative flex items-center gap-3">
-                  <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-gray-100 to-gray-200 group-hover:from-rose-400 group-hover:to-pink-500 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-lg transition-all duration-300">
-                    <span className="text-xs font-bold text-gray-600 group-hover:text-white transition-colors">
-                      {String.fromCharCode(65 + index)}
-                    </span>
-                  </div>
-                  <span className="text-gray-800 group-hover:text-gray-900 font-medium text-sm md:text-base leading-snug flex-grow">
-                    {option.text}
-                  </span>
-                  <svg className="flex-shrink-0 w-5 h-5 text-gray-300 group-hover:text-rose-500 transition-all duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          {currentQuestion > 0 && (
-            <div className="flex justify-center">
-              <button
-                onClick={() => {
-                  setCurrentQuestion(currentQuestion - 1)
-                  setAnswers(answers.slice(0, -1))
-                }}
-                className="group flex items-center gap-2 px-4 py-2 bg-white border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:border-rose-400 hover:text-rose-600 transition-all shadow-md hover:shadow-lg text-sm"
-              >
-                <svg className="w-4 h-4 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-                {t.previous}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
+    <QuizQuestionView
+      currentQuestion={currentQuestion}
+      totalQuestions={questions.length}
+      questionLabel={t.question}
+      backLabel={t.back}
+      hint={t.chooseHint}
+      question={questions[currentQuestion].text}
+      options={questions[currentQuestion].options}
+      onSelect={handleAnswer}
+      onBack={() => {
+        if (currentQuestion === 0) {
+          window.location.assign(buildPath('/'))
+          return
+        }
+        setCurrentQuestion(currentQuestion - 1)
+        setAnswers(answers.slice(0, -1))
+      }}
+    />
   )
 }
