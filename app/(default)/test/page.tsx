@@ -522,15 +522,16 @@ export default function TestPage() {
     return (
       <QuizIntroQuestionView
         title="Love Language Quiz"
+        badgeText="Discover What Makes Your Heart Feel Loved"
         description="Discover how you express and receive love. Understanding your love language can transform your relationships and help you connect more deeply with those you care about."
         assessmentTitle="This assessment evaluates"
         assessmentItems={[
-          { label: 'Words of Affirmation' },
-          { label: 'Quality Time' },
-          { label: 'Receiving Gifts' },
-          { label: 'Acts of Service' },
-          { label: 'Physical Touch' },
-          { label: 'Your unique preferences' },
+          { icon: 'message', label: 'Words of Affirmation' },
+          { icon: 'clock', label: 'Quality Time' },
+          { icon: 'gift', label: 'Receiving Gifts' },
+          { icon: 'service', label: 'Acts of Service' },
+          { icon: 'heart', label: 'Physical Touch' },
+          { icon: 'profile', label: 'Your unique preferences' },
         ]}
         questionLabel="Question"
         backLabel="Back"
