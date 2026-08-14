@@ -83,7 +83,6 @@ type Props = {
   title: string
   description: string
   badgeText?: string
-  questionLabel: string
   backLabel: string
   hint: string
   questionNumber: number
@@ -100,7 +99,6 @@ export default function QuizIntroQuestionView({
   title,
   description,
   badgeText,
-  questionLabel,
   backLabel,
   hint,
   questionNumber,
@@ -165,7 +163,6 @@ export default function QuizIntroQuestionView({
       <QuizQuestionView
         currentQuestion={questionNumber - 1}
         totalQuestions={totalQuestions}
-        questionLabel={questionLabel}
         backLabel={backLabel}
         hint={hint}
         question={question}

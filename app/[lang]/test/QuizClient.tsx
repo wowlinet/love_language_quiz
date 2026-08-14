@@ -628,7 +628,6 @@ export default function LoveLanguageQuizClient({ lang, questions, descriptions }
       <QuizIntroQuestionView
         title={introTitle}
         description={introDescription}
-        questionLabel={t.question}
         backLabel={t.back}
         hint={t.chooseHint}
         questionNumber={1}
@@ -645,7 +644,6 @@ export default function LoveLanguageQuizClient({ lang, questions, descriptions }
     <QuizQuestionView
       currentQuestion={currentQuestion}
       totalQuestions={questions.length}
-      questionLabel={t.question}
       backLabel={t.back}
       hint={t.chooseHint}
       question={questions[currentQuestion].text}

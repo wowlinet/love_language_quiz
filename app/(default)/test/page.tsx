@@ -533,7 +533,6 @@ export default function TestPage() {
           { icon: 'heart', label: 'Physical Touch' },
           { icon: 'profile', label: 'Your unique preferences' },
         ]}
-        questionLabel="Question"
         backLabel="Back"
         hint="Choose the option that feels most true — even if more than one feels like you."
         questionNumber={1}
@@ -550,7 +549,6 @@ export default function TestPage() {
     <QuizQuestionView
       currentQuestion={currentQuestion}
       totalQuestions={questions.length}
-      questionLabel="Question"
       backLabel="Back"
       hint="Choose the option that feels most true — even if more than one feels like you."
       question={questions[currentQuestion].text}

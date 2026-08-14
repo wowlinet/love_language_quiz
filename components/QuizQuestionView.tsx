@@ -10,7 +10,6 @@ type QuizOption = {
 type Props = {
   currentQuestion: number
   totalQuestions: number
-  questionLabel: string
   backLabel: string
   hint: string
   question: string
@@ -23,7 +22,6 @@ type Props = {
 export default function QuizQuestionView({
   currentQuestion,
   totalQuestions,
-  questionLabel,
   backLabel,
   hint,
   question,
@@ -85,9 +83,6 @@ export default function QuizQuestionView({
         </header>
 
         <main className="quiz-question-content">
-          <p className="quiz-question-eyebrow">
-            {questionLabel} {currentQuestion + 1}
-          </p>
           <QuestionHeading className="quiz-question-title">{question}</QuestionHeading>
 
           <div className={`quiz-option-list${options.length > 3 ? ' quiz-option-list--compact' : ''}`}>
