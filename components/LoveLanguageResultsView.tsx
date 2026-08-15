@@ -92,9 +92,48 @@ const copy = {
   },
 } satisfies Record<Locale, Record<string, unknown>>
 
+const reportModalCopy = {
+  en: {
+    title: 'Your complete love language report',
+    intro: 'A practical, personalized guide built around your results, including:',
+    emailPrompt: 'Enter your email to receive the full report.',
+    action: 'Get My Full Report',
+    privacy: 'No spam. No newsletter. One report only.',
+  },
+  de: {
+    title: 'Dein vollständiger Liebessprachen-Bericht',
+    intro: 'Ein praktischer, persönlicher Leitfaden auf Basis deiner Ergebnisse mit:',
+    emailPrompt: 'Gib deine E-Mail-Adresse ein, um den vollständigen Bericht zu erhalten.',
+    action: 'Vollständigen Bericht erhalten',
+    privacy: 'Kein Spam. Kein Newsletter. Nur dieser Bericht.',
+  },
+  fr: {
+    title: 'Votre rapport complet sur les langages de l’amour',
+    intro: 'Un guide pratique et personnalisé basé sur vos résultats, comprenant :',
+    emailPrompt: 'Saisissez votre e-mail pour recevoir le rapport complet.',
+    action: 'Obtenir mon rapport complet',
+    privacy: 'Aucun spam. Aucune newsletter. Un seul rapport.',
+  },
+  es: {
+    title: 'Tu informe completo de lenguajes del amor',
+    intro: 'Una guía práctica y personalizada basada en tus resultados que incluye:',
+    emailPrompt: 'Introduce tu correo para recibir el informe completo.',
+    action: 'Obtener mi informe completo',
+    privacy: 'Sin spam. Sin newsletter. Solo este informe.',
+  },
+  ru: {
+    title: 'Ваш полный отчёт о языках любви',
+    intro: 'Практическое персональное руководство на основе ваших результатов, включающее:',
+    emailPrompt: 'Введите e-mail, чтобы получить полный отчёт.',
+    action: 'Получить полный отчёт',
+    privacy: 'Без спама. Без рассылок. Только один отчёт.',
+  },
+} satisfies Record<Locale, Record<string, string>>
+
 export default function LoveLanguageResultsView({ locale, results, answers, completedAt, questionCount, descriptions, onRetake }: Props) {
   const router = useRouter()
   const t = copy[locale]
+  const modalCopy = reportModalCopy[locale]
   const [modalState, setModalState] = useState<'closed' | 'form' | 'generating' | 'ready' | 'error'>('closed')
   const [email, setEmail] = useState('')
   const [generationProgress, setGenerationProgress] = useState(REPORT_PROGRESS_START)
@@ -341,14 +380,17 @@ export default function LoveLanguageResultsView({ locale, results, answers, comp
             <button type="button" className="report-modal-close" onClick={closeModal} aria-label={t.close}>×</button>
 
             {modalState === 'form' && (
-              <form onSubmit={submitReport}>
+              <form className="report-access-form" onSubmit={submitReport}>
                 <p className="result-eyebrow">{t.unlockEyebrow}</p>
-                <h2 id="report-modal-title">{t.modalTitle}</h2>
-                <p>{t.modalBody}</p>
-                <label htmlFor="report-email">{t.email}</label>
+                <h2 id="report-modal-title">{modalCopy.title}</h2>
+                <p>{modalCopy.intro}</p>
+                <ul className="report-modal-benefits">
+                  {t.preview.slice(0, 5).map((item) => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}
+                </ul>
+                <label htmlFor="report-email">{modalCopy.emailPrompt}</label>
                 <input id="report-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.emailPlaceholder} autoComplete="email" required maxLength={254} autoFocus />
-                <button type="submit" className="result-primary-button">{t.generate}</button>
-                <small>{t.privacy}</small>
+                <button type="submit" className="result-primary-button">{modalCopy.action}<span aria-hidden="true">→</span></button>
+                <small>{modalCopy.privacy}</small>
               </form>
             )}
 
