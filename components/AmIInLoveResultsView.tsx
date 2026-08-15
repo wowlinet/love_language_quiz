@@ -51,9 +51,48 @@ const copy = {
   },
 }
 
+const reportModalCopy = {
+  en: {
+    title: 'Your complete relationship insight report',
+    intro: 'Go beyond your score with a personalized report covering:',
+    emailPrompt: 'Enter your email to receive the full report.',
+    action: 'Get My Full Report',
+    privacy: 'No spam. No newsletter. One report only.',
+  },
+  de: {
+    title: 'Dein vollständiger persönlicher Liebesbericht',
+    intro: 'Gehe über den Punktwert hinaus mit einem persönlichen Bericht über:',
+    emailPrompt: 'Gib deine E-Mail-Adresse ein, um den vollständigen Bericht zu erhalten.',
+    action: 'Vollständigen Bericht erhalten',
+    privacy: 'Kein Spam. Kein Newsletter. Nur dieser Bericht.',
+  },
+  fr: {
+    title: 'Votre rapport relationnel complet',
+    intro: 'Allez au-delà du score avec un rapport personnalisé sur :',
+    emailPrompt: 'Saisissez votre e-mail pour recevoir le rapport complet.',
+    action: 'Obtenir mon rapport complet',
+    privacy: 'Aucun spam. Aucune newsletter. Un seul rapport.',
+  },
+  es: {
+    title: 'Tu informe completo sobre tus sentimientos',
+    intro: 'Ve más allá de la puntuación con un informe personalizado sobre:',
+    emailPrompt: 'Introduce tu correo para recibir el informe completo.',
+    action: 'Obtener mi informe completo',
+    privacy: 'Sin spam. Sin newsletter. Solo este informe.',
+  },
+  ru: {
+    title: 'Ваш полный персональный отчёт о чувствах',
+    intro: 'Больше, чем итоговый балл: персональный отчёт включает:',
+    emailPrompt: 'Введите e-mail, чтобы получить полный отчёт.',
+    action: 'Получить полный отчёт',
+    privacy: 'Без спама. Без рассылок. Только один отчёт.',
+  },
+} satisfies Record<Locale, Record<string, string>>
+
 export default function AmIInLoveResultsView({ locale, answers, completedAt, onRetake }: Props) {
   const router = useRouter()
   const t = copy[locale]
+  const modalCopy = reportModalCopy[locale]
   const profile = useMemo(() => calculateLoveProfile(answers), [answers])
   const rankedDimensions = useMemo(() => loveProfileDimensionKeys
     .map((key) => ({ key, score: profile.dimensions[key] }))
@@ -222,7 +261,7 @@ export default function AmIInLoveResultsView({ locale, answers, completedAt, onR
       {modalState !== 'closed' && <div className="report-modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && closeModal()}>
         <section className="report-modal" role="dialog" aria-modal="true" aria-labelledby="am-love-report-modal-title">
           <button type="button" className="report-modal-close" onClick={closeModal} aria-label={t.close}>×</button>
-          {modalState === 'form' && <form onSubmit={submitReport}><p className="result-eyebrow">{t.deeper}</p><h2 id="am-love-report-modal-title">{t.modalTitle}</h2><p>{t.modalBody}</p><label htmlFor="am-love-report-email">{t.email}</label><input id="am-love-report-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.placeholder} autoComplete="email" required maxLength={254} autoFocus /><button type="submit" className="result-primary-button">{t.generate}</button><small>{t.privacy}</small></form>}
+          {modalState === 'form' && <form className="report-access-form" onSubmit={submitReport}><p className="result-eyebrow">{t.deeper}</p><h2 id="am-love-report-modal-title">{modalCopy.title}</h2><p>{modalCopy.intro}</p><ul className="report-modal-benefits">{t.preview.slice(0, 5).map((item) => <li key={item}><span aria-hidden="true">✓</span>{item}</li>)}</ul><label htmlFor="am-love-report-email">{modalCopy.emailPrompt}</label><input id="am-love-report-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.placeholder} autoComplete="email" required maxLength={254} autoFocus /><button type="submit" className="result-primary-button">{modalCopy.action}<span aria-hidden="true">→</span></button><small>{modalCopy.privacy}</small></form>}
           {modalState === 'generating' && <div className="report-generating" aria-live="polite"><h2 id="am-love-report-modal-title">{t.generatingTitle}</h2><p>{t.generatingBody}</p><div className="report-progress"><div className="report-progress-heading"><span>{t.progress}</span><strong>{progressText}%</strong></div><div className="report-progress-track" role="progressbar" aria-label={t.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={generationProgress}><span className="report-progress-value" style={{ width: `${generationProgress}%` }} /></div></div></div>}
           {modalState === 'ready' && <div className="report-modal-message" aria-live="polite"><p className="result-eyebrow">{t.readyStatus}</p><h2 id="am-love-report-modal-title">{t.readyTitle}</h2><p>{t.readyBody}</p><button type="button" className="result-primary-button" onClick={() => router.push(buildPath('/am-i-in-love-report'))}>{t.view}</button></div>}
           {modalState === 'error' && <div className="report-modal-message" role="alert"><p className="result-eyebrow">{t.errorStatus}</p><h2 id="am-love-report-modal-title">{t.errorTitle}</h2><p>{t.errorBody}</p><button type="button" className="result-primary-button" onClick={() => void generateReport()}>{t.retry}</button></div>}
