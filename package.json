@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:report": "node scripts/verify-love-language-report.cjs"
   },
   "dependencies": {
     "@next/third-parties": "^15.5.7",

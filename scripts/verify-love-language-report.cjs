@@ -1,0 +1,128 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const ts = require('typescript')
+
+const sourcePath = path.join(process.cwd(), 'lib/loveLanguageReport.ts')
+const source = fs.readFileSync(sourcePath, 'utf8')
+const compiled = ts.transpileModule(source, {
+  compilerOptions: {
+    module: ts.ModuleKind.CommonJS,
+    target: ts.ScriptTarget.ES2020,
+    esModuleInterop: true,
+  },
+}).outputText
+
+const moduleUnderTest = { exports: {} }
+new Function('module', 'exports', 'require', compiled)(moduleUnderTest, moduleUnderTest.exports, require)
+
+const {
+  buildProfessionalReportPrompt,
+  isProfessionalReport,
+  isProfessionalReportContent,
+  isValidLoveLanguageScoreDistribution,
+  localeLanguageNames,
+} = moduleUnderTest.exports
+
+const items = (count, prefix) => Array.from({ length: count }, (_, index) => `${prefix} ${index + 1}`)
+
+const reportContent = {
+  primaryLanguage: 'Quality Time',
+  secondaryLanguage: 'Words of Affirmation',
+  combinationName: 'Intentional Presence',
+  executiveSummary: {
+    overview: 'Overview',
+    coreNeed: 'Core need',
+    easiestConnection: 'Connection',
+    likelyMisunderstanding: 'Misunderstanding',
+    keyAdvice: 'Advice',
+  },
+  scorePattern: { label: 'Dual preference', analysis: 'Analysis' },
+  receiveLove: { summary: 'Summary', patterns: items(4, 'Pattern'), mayMiss: items(3, 'Signal') },
+  expressLove: { summary: 'Summary', patterns: items(4, 'Pattern'), growthAreas: items(3, 'Growth') },
+  emotionalNeeds: {
+    summary: 'Summary',
+    needs: items(4, 'Need'),
+    triggers: Array.from({ length: 3 }, (_, index) => ({
+      situation: `Situation ${index + 1}`,
+      possibleMeaning: `Meaning ${index + 1}`,
+      helpfulResponse: `Response ${index + 1}`,
+    })),
+  },
+  strengths: Array.from({ length: 3 }, (_, index) => ({
+    title: `Strength ${index + 1}`,
+    description: `Description ${index + 1}`,
+    balanceTip: `Balance ${index + 1}`,
+  })),
+  blindSpots: Array.from({ length: 3 }, (_, index) => ({
+    situation: `Situation ${index + 1}`,
+    yourInterpretation: `Your interpretation ${index + 1}`,
+    partnerInterpretation: `Partner interpretation ${index + 1}`,
+    reframe: `Reframe ${index + 1}`,
+  })),
+  conflictPattern: {
+    summary: 'Summary',
+    cycle: items(5, 'Cycle'),
+    interruptionSteps: items(4, 'Interruption'),
+  },
+  communicationScripts: Array.from({ length: 6 }, (_, index) => ({
+    situation: `Situation ${index + 1}`,
+    insteadOf: `Instead ${index + 1}`,
+    tryThis: `Try ${index + 1}`,
+  })),
+  partnerGuide: {
+    helpsMeFeelLoved: items(4, 'Help'),
+    mayUnintentionallyHurt: items(3, 'Hurt'),
+    duringConflict: items(3, 'Conflict'),
+    simpleWaysToConnect: items(5, 'Connect'),
+    doNotAssume: items(3, 'Assumption'),
+  },
+  compatibilityGuides: Array.from({ length: 5 }, (_, index) => ({
+    language: `Language ${index + 1}`,
+    commonGround: `Common ground ${index + 1}`,
+    likelyMisunderstanding: `Misunderstanding ${index + 1}`,
+    actions: items(3, 'Action'),
+  })),
+  actionPlan: Array.from({ length: 7 }, (_, index) => ({
+    day: index + 1,
+    title: `Day ${index + 1}`,
+    action: `Action ${index + 1}`,
+    reflection: `Reflection ${index + 1}`,
+  })),
+  reflectionQuestions: items(7, 'Question'),
+  disclaimer: 'Educational guidance only.',
+}
+
+assert.equal(isProfessionalReportContent(reportContent), true, 'accepts a complete AI report')
+assert.equal(isProfessionalReport({ ...reportContent, locale: 'fr', generatedAt: new Date().toISOString() }), true, 'accepts report metadata')
+assert.equal(isProfessionalReport(reportContent), false, 'requires report metadata for storage')
+
+const missingNestedField = structuredClone(reportContent)
+delete missingNestedField.strengths[0].balanceTip
+assert.equal(isProfessionalReportContent(missingNestedField), false, 'rejects incomplete nested sections')
+
+const tooFewScripts = structuredClone(reportContent)
+tooFewScripts.communicationScripts.pop()
+assert.equal(isProfessionalReportContent(tooFewScripts), false, 'rejects incomplete communication guide')
+
+const validScores = [
+  { language: 'A', score: 3 },
+  { language: 'B', score: 2 },
+  { language: 'C', score: 2 },
+  { language: 'D', score: 2 },
+  { language: 'E', score: 1 },
+]
+
+assert.equal(isValidLoveLanguageScoreDistribution(validScores, 10), true, 'accepts a complete score distribution')
+assert.equal(isValidLoveLanguageScoreDistribution(validScores, 9), false, 'rejects a mismatched score total')
+assert.equal(isValidLoveLanguageScoreDistribution([...validScores.slice(0, 4), { language: 'A', score: 1 }], 10), false, 'rejects duplicate languages')
+assert.equal(isValidLoveLanguageScoreDistribution(validScores.slice(0, 4), 9), false, 'requires all five languages')
+
+for (const [locale, languageName] of Object.entries(localeLanguageNames)) {
+  const prompt = buildProfessionalReportPrompt(locale, validScores, 10)
+  assert.equal(prompt.includes(`report in ${languageName}`), true, `sets ${locale} as the report language`)
+  assert.equal(prompt.includes(`Write every user-facing value in ${languageName}`), true, `localizes all ${locale} report values`)
+  assert.equal(prompt.includes('"percentage":30'), true, `includes computed scores for ${locale}`)
+}
+
+console.log('Love-language report validation checks passed.')
