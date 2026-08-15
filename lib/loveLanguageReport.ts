@@ -55,6 +55,21 @@ export type ProfessionalReport = {
 
 export const reportStorageKey = (locale: Locale) => `loveLanguageFullReport_${locale}`
 
+export const REPORT_PROGRESS_START = 6
+export const REPORT_PROGRESS_LIMIT = 90
+
+export function getNextReportProgress(currentProgress: number) {
+  const current = Number.isFinite(currentProgress)
+    ? Math.min(REPORT_PROGRESS_LIMIT, Math.max(REPORT_PROGRESS_START, currentProgress))
+    : REPORT_PROGRESS_START
+
+  if (current >= REPORT_PROGRESS_LIMIT) return REPORT_PROGRESS_LIMIT
+
+  const remaining = REPORT_PROGRESS_LIMIT - current
+  const increment = Math.max(0.6, remaining * 0.16)
+  return Math.min(REPORT_PROGRESS_LIMIT, Math.round((current + increment) * 10) / 10)
+}
+
 export function isValidLoveLanguageScoreDistribution(
   value: unknown,
   questionCount: unknown,

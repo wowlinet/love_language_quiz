@@ -18,10 +18,13 @@ new Function('module', 'exports', 'require', compiled)(moduleUnderTest, moduleUn
 
 const {
   buildProfessionalReportPrompt,
+  getNextReportProgress,
   isProfessionalReport,
   isProfessionalReportContent,
   isValidLoveLanguageScoreDistribution,
   localeLanguageNames,
+  REPORT_PROGRESS_LIMIT,
+  REPORT_PROGRESS_START,
 } = moduleUnderTest.exports
 
 const items = (count, prefix) => Array.from({ length: count }, (_, index) => `${prefix} ${index + 1}`)
@@ -117,6 +120,20 @@ assert.equal(isValidLoveLanguageScoreDistribution(validScores, 10), true, 'accep
 assert.equal(isValidLoveLanguageScoreDistribution(validScores, 9), false, 'rejects a mismatched score total')
 assert.equal(isValidLoveLanguageScoreDistribution([...validScores.slice(0, 4), { language: 'A', score: 1 }], 10), false, 'rejects duplicate languages')
 assert.equal(isValidLoveLanguageScoreDistribution(validScores.slice(0, 4), 9), false, 'requires all five languages')
+
+const progressValues = [REPORT_PROGRESS_START]
+for (let index = 0; index < 40; index += 1) {
+  progressValues.push(getNextReportProgress(progressValues.at(-1)))
+}
+assert.equal(progressValues[0], 6, 'starts report progress at 6%')
+assert.equal(progressValues.every((value) => value <= REPORT_PROGRESS_LIMIT), true, 'never exceeds 90% before the API returns')
+assert.equal(progressValues.at(-1), 90, 'gradually approaches the 90% waiting limit')
+assert.equal(getNextReportProgress(89.7), 90, 'uses the minimum increment without exceeding 90%')
+assert.equal(
+  getNextReportProgress(progressValues[1]) - progressValues[1] < progressValues[1] - progressValues[0],
+  true,
+  'slows down as progress approaches 90%',
+)
 
 for (const [locale, languageName] of Object.entries(localeLanguageNames)) {
   const prompt = buildProfessionalReportPrompt(locale, validScores, 10)
