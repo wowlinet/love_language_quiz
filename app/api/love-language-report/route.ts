@@ -7,7 +7,13 @@ import {
   isValidLoveLanguageScoreDistribution,
   type ProfessionalReport,
 } from '@/lib/loveLanguageReport'
-import { isValidCompletedAt, submitQuizLead } from '@/lib/quizSubmission'
+import {
+  createQuizSubmissionReceipt,
+  isValidCompletedAt,
+  isValidQuizSubmissionReceipt,
+  submitQuizLead,
+  type QuizSnapshot,
+} from '@/lib/quizSubmission'
 
 export const maxDuration = 60
 
@@ -18,6 +24,7 @@ type RequestBody = {
   answers?: unknown
   completedAt?: unknown
   questionCount?: unknown
+  submissionReceipt?: unknown
 }
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -61,36 +68,48 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Quiz completion time is invalid.' }, { status: 400 })
   }
 
-  try {
-    const sortedResults = [...results].sort((a, b) => b.score - a.score)
-    await submitQuizLead(body.email, {
-      quizeType: 'love_language',
-      version: 'v1',
-      completedAt: body.completedAt,
-      locale: locale as Locale,
-      questionCount,
-      engagement_result: {
-        primaryLanguage: sortedResults[0].language,
-        secondaryLanguage: sortedResults[1].language,
-        scores: sortedResults.map((result) => ({
-          language: result.language,
-          score: result.score,
-          percentage: Math.round((result.score / questionCount) * 100),
-        })),
-      },
-      answers: Object.fromEntries(body.answers.map((answer) => [String(answer.questionId), {
-        optionIndex: answer.optionIndex,
-        answer: answer.answer,
-        language: answer.language,
-      }])),
-    })
-  } catch (error) {
-    console.error('Love Language lead submission failed:', error)
-    return NextResponse.json({ error: 'Your details could not be saved. Please try again.' }, { status: 502 })
-  }
-
   const apiKey = process.env.DEEPSEEK_API_KEY
   if (!apiKey) return NextResponse.json({ error: 'Professional report generation is not configured yet.' }, { status: 503 })
+
+  const sortedResults = [...results].sort((a, b) => b.score - a.score)
+  const snapshot: QuizSnapshot = {
+    quizeType: 'love_language',
+    version: 'v1',
+    completedAt: body.completedAt,
+    locale: locale as Locale,
+    questionCount,
+    engagement_result: {
+      primaryLanguage: sortedResults[0].language,
+      secondaryLanguage: sortedResults[1].language,
+      scores: sortedResults.map((result) => ({
+        language: result.language,
+        score: result.score,
+        percentage: Math.round((result.score / questionCount) * 100),
+      })),
+    },
+    answers: Object.fromEntries(body.answers.map((answer) => [String(answer.questionId), {
+      optionIndex: answer.optionIndex,
+      answer: answer.answer,
+      language: answer.language,
+    }])),
+  }
+  const receiptSecret = process.env.QUIZ_SUBMISSION_SECRET || apiKey
+  let submissionReceipt = isValidQuizSubmissionReceipt(
+    body.submissionReceipt,
+    body.email,
+    snapshot,
+    receiptSecret,
+  ) ? body.submissionReceipt : null
+
+  if (!submissionReceipt) {
+    try {
+      await submitQuizLead(body.email, snapshot)
+      submissionReceipt = createQuizSubmissionReceipt(body.email, snapshot, receiptSecret)
+    } catch (error) {
+      console.error('Love Language lead submission failed:', error)
+      return NextResponse.json({ error: 'Your details could not be saved. Please try again.' }, { status: 502 })
+    }
+  }
 
   try {
     const response = await fetch('https://api.deepseek.com/chat/completions', {
@@ -120,7 +139,7 @@ export async function POST(request: Request) {
     if (!response.ok) {
       const detail = await response.text()
       console.error('DeepSeek report generation failed:', response.status, detail.slice(0, 500))
-      return NextResponse.json({ error: 'The report service is temporarily unavailable. Please try again.' }, { status: 502 })
+      return NextResponse.json({ error: 'The report service is temporarily unavailable. Please try again.', submissionReceipt }, { status: 502 })
     }
 
     const completion = await response.json() as {
@@ -129,13 +148,13 @@ export async function POST(request: Request) {
     const content = completion.choices?.[0]?.message?.content
 
     if (!content) {
-      return NextResponse.json({ error: 'The report service returned an empty response.' }, { status: 502 })
+      return NextResponse.json({ error: 'The report service returned an empty response.', submissionReceipt }, { status: 502 })
     }
 
     const parsed = extractJson(content)
     if (!isProfessionalReportContent(parsed)) {
       console.error('DeepSeek report did not match the expected structure.')
-      return NextResponse.json({ error: 'The report could not be finalized. Please try again.' }, { status: 502 })
+      return NextResponse.json({ error: 'The report could not be finalized. Please try again.', submissionReceipt }, { status: 502 })
     }
 
     const report: ProfessionalReport = {
@@ -144,9 +163,9 @@ export async function POST(request: Request) {
       generatedAt: new Date().toISOString(),
     }
 
-    return NextResponse.json({ report })
+    return NextResponse.json({ report, submissionReceipt })
   } catch (error) {
     console.error('Professional report generation error:', error)
-    return NextResponse.json({ error: 'The report took too long to generate. Please try again.' }, { status: 504 })
+    return NextResponse.json({ error: 'The report took too long to generate. Please try again.', submissionReceipt }, { status: 504 })
   }
 }
