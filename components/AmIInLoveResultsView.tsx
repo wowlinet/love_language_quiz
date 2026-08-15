@@ -65,6 +65,7 @@ export default function AmIInLoveResultsView({ locale, answers, completedAt, onR
   const abortController = useRef<AbortController | null>(null)
   const progressTimer = useRef<number | null>(null)
   const readyTimer = useRef<number | null>(null)
+  const submissionReceipt = useRef<string | null>(null)
   const buildPath = (path: string) => locale === 'en' ? path : `/${locale}${path}`
 
   const stopTimers = () => {
@@ -115,14 +116,23 @@ export default function AmIInLoveResultsView({ locale, answers, completedAt, onR
     abortController.current = controller
 
     try {
+      const receiptStorageKey = `quiz-submission-receipt:am_i_in_love:${completedAt}`
+      const savedReceipt = submissionReceipt.current || sessionStorage.getItem(receiptStorageKey)
       const response = await fetch('/api/am-i-in-love-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, locale, answers, completedAt }),
+        body: JSON.stringify({ email, locale, answers, completedAt, submissionReceipt: savedReceipt }),
         signal: controller.signal,
       })
+      const payload = await response.json().catch(() => ({})) as {
+        report?: AmIInLoveReport
+        submissionReceipt?: string
+      }
+      if (typeof payload.submissionReceipt === 'string') {
+        submissionReceipt.current = payload.submissionReceipt
+        sessionStorage.setItem(receiptStorageKey, payload.submissionReceipt)
+      }
       if (!response.ok) throw new Error('generation_failed')
-      const payload = await response.json() as { report?: AmIInLoveReport }
       if (!payload.report) throw new Error('invalid_report')
       sessionStorage.setItem(amIInLoveReportStorageKey(locale), JSON.stringify({ report: payload.report, profile, answers, completedAt }))
       if (progressTimer.current !== null) window.clearInterval(progressTimer.current)

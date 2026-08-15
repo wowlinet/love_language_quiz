@@ -102,6 +102,7 @@ export default function LoveLanguageResultsView({ locale, results, answers, comp
   const abortController = useRef<AbortController | null>(null)
   const progressTimer = useRef<number | null>(null)
   const readyTimer = useRef<number | null>(null)
+  const submissionReceipt = useRef<string | null>(null)
 
   const sortedResults = useMemo(() => [...results].sort((a, b) => b.score - a.score), [results])
   const primary = sortedResults[0]
@@ -175,16 +176,25 @@ export default function LoveLanguageResultsView({ locale, results, answers, comp
     abortController.current = new AbortController()
 
     try {
+      const receiptStorageKey = `quiz-submission-receipt:love_language:${completedAt}`
+      const savedReceipt = submissionReceipt.current || sessionStorage.getItem(receiptStorageKey)
       const response = await fetch('/api/love-language-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, locale, results: sortedResults, answers, completedAt, questionCount }),
+        body: JSON.stringify({ email, locale, results: sortedResults, answers, completedAt, questionCount, submissionReceipt: savedReceipt }),
         signal: abortController.current.signal,
       })
 
-      if (!response.ok) throw new Error('generation_failed')
+      const payload = await response.json().catch(() => ({})) as {
+        report?: ProfessionalReport
+        submissionReceipt?: string
+      }
+      if (typeof payload.submissionReceipt === 'string') {
+        submissionReceipt.current = payload.submissionReceipt
+        sessionStorage.setItem(receiptStorageKey, payload.submissionReceipt)
+      }
 
-      const payload = await response.json() as { report?: ProfessionalReport }
+      if (!response.ok) throw new Error('generation_failed')
       if (!payload.report) throw new Error('invalid_report')
 
       sessionStorage.setItem(reportStorageKey(locale), JSON.stringify({

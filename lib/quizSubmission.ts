@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto'
 import type { Locale } from '@/i18n/config'
 
 export const GOOGLE_SHEETS_WEB_APP_URL = process.env.GOOGLE_SHEETS_WEB_APP_URL
@@ -37,6 +38,33 @@ export function createQuizLeadSubmission(email: string, snapshot: QuizSnapshot):
     email,
     snapshot,
     status: 'pending',
+  }
+}
+
+function createReceiptDigest(email: string, snapshot: QuizSnapshot, secret: string) {
+  return createHmac('sha256', secret)
+    .update(JSON.stringify({ email: email.trim().toLowerCase(), snapshot }))
+    .digest()
+}
+
+export function createQuizSubmissionReceipt(email: string, snapshot: QuizSnapshot, secret: string) {
+  return createReceiptDigest(email, snapshot, secret).toString('base64url')
+}
+
+export function isValidQuizSubmissionReceipt(
+  value: unknown,
+  email: string,
+  snapshot: QuizSnapshot,
+  secret: string,
+): value is string {
+  if (typeof value !== 'string' || value.length < 32 || value.length > 128) return false
+
+  try {
+    const received = Buffer.from(value, 'base64url')
+    const expected = createReceiptDigest(email, snapshot, secret)
+    return received.length === expected.length && timingSafeEqual(received, expected)
+  } catch {
+    return false
   }
 }
 

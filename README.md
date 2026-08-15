@@ -131,6 +131,9 @@ See [docs/GOOGLE_ANALYTICS_SETUP.md](./docs/GOOGLE_ANALYTICS_SETUP.md) for detai
 2. Import your repository on [Vercel](https://vercel.com)
 3. Add environment variables:
    - `NEXT_PUBLIC_GA_MEASUREMENT_ID` (optional)
+   - `DEEPSEEK_API_KEY` (required for AI reports)
+   - `DEEPSEEK_MODEL` (optional; defaults to `deepseek-v4-flash`)
+   - `QUIZ_SUBMISSION_SECRET` (recommended; keeps retry receipts valid when rotating the API key)
 4. Deploy!
 
 ### Build for Production
