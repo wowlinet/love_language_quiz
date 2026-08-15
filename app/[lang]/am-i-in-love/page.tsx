@@ -15,7 +15,6 @@ export default async function LangAmIInLovePage({
     <AmIInLoveClient
       lang={locale}
       questions={quizDataModule.loveQuestions}
-      results={quizDataModule.loveQuizResults}
     />
   )
 }
