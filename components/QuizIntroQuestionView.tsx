@@ -90,7 +90,7 @@ type Props = {
   question: string
   options: QuizOption[]
   onBack: () => void
-  onSelect: (language: string) => void
+  onSelect: (language: string, optionIndex: number) => void
   assessmentTitle?: string
   assessmentItems?: AssessmentItem[]
 }

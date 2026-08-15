@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { Locale } from '@/i18n/config'
-import type { LoveLanguageScore } from '@/lib/loveLanguageReport'
+import type { LoveLanguageAnswer, LoveLanguageScore } from '@/lib/loveLanguageReport'
 import QuizQuestionView from '@/components/QuizQuestionView'
 import QuizIntroQuestionView from '@/components/QuizIntroQuestionView'
 import LoveLanguageResultsView from '@/components/LoveLanguageResultsView'
@@ -77,31 +77,40 @@ const assessmentIcons = ['message', 'clock', 'gift', 'service', 'heart'] as cons
 
 export default function LoveLanguageQuizClient({ lang, questions, descriptions }: Props) {
   const [currentQuestion, setCurrentQuestion] = useState(0)
-  const [answers, setAnswers] = useState<string[]>([])
+  const [answers, setAnswers] = useState<LoveLanguageAnswer[]>([])
   const [results, setResults] = useState<LoveLanguageScore[] | null>(null)
+  const [completedAt, setCompletedAt] = useState<string | null>(null)
   const t = ui[lang]
   const buildPath = (path: string) => lang === 'en' ? path : `/${lang}${path}`
 
-  const calculateResults = (finalAnswers: string[]) => {
+  const calculateResults = (finalAnswers: LoveLanguageAnswer[]) => {
     const languageOrder = Array.from(new Set(questions.flatMap((question) => question.options.map((option) => option.language))))
     const scores = Object.fromEntries(languageOrder.map((language) => [language, 0])) as Record<string, number>
 
-    finalAnswers.forEach((language) => {
-      scores[language] = (scores[language] || 0) + 1
+    finalAnswers.forEach((answer) => {
+      scores[answer.language] = (scores[answer.language] || 0) + 1
     })
 
     const sortedResults = languageOrder
       .map((language) => ({ language, score: scores[language] }))
       .sort((a, b) => b.score - a.score)
 
+    const completionTime = new Date().toISOString()
     setResults(sortedResults)
+    setCompletedAt(completionTime)
     localStorage.setItem(`loveLanguageResults_${lang}`, JSON.stringify(sortedResults))
-    localStorage.setItem(`loveLanguageTestDate_${lang}`, new Date().toISOString())
+    localStorage.setItem(`loveLanguageTestDate_${lang}`, completionTime)
     window.scrollTo(0, 0)
   }
 
-  const handleAnswer = (language: string) => {
-    const nextAnswers = [...answers, language]
+  const handleAnswer = (language: string, optionIndex: number) => {
+    const question = questions[currentQuestion]
+    const nextAnswers = [...answers, {
+      questionId: question.id,
+      optionIndex,
+      language,
+      answer: question.options[optionIndex].text,
+    }]
     setAnswers(nextAnswers)
 
     if (currentQuestion < questions.length - 1) {
@@ -115,14 +124,17 @@ export default function LoveLanguageQuizClient({ lang, questions, descriptions }
     setCurrentQuestion(0)
     setAnswers([])
     setResults(null)
+    setCompletedAt(null)
     window.scrollTo(0, 0)
   }
 
-  if (results) {
+  if (results && completedAt) {
     return (
       <LoveLanguageResultsView
         locale={lang}
         results={results}
+        answers={answers}
+        completedAt={completedAt}
         questionCount={questions.length}
         descriptions={descriptions}
         onRetake={resetQuiz}

@@ -5,6 +5,13 @@ export type LoveLanguageScore = {
   score: number
 }
 
+export type LoveLanguageAnswer = {
+  questionId: number
+  optionIndex: number
+  language: string
+  answer: string
+}
+
 export type ProfessionalReport = {
   locale: Locale
   generatedAt: string
@@ -92,6 +99,31 @@ export function isValidLoveLanguageScoreDistribution(
   const uniqueLanguages = new Set(scores.map((score) => (score.language as string).trim().toLocaleLowerCase()))
 
   return total === questionCount && uniqueLanguages.size === 5
+}
+
+export function isValidLoveLanguageAnswers(
+  value: unknown,
+  questionCount: number,
+  results: LoveLanguageScore[],
+): value is LoveLanguageAnswer[] {
+  if (!Array.isArray(value) || value.length !== questionCount) return false
+
+  const answers = value as Array<Partial<LoveLanguageAnswer>>
+  const questionIds = new Set<number>()
+  const answerCounts = new Map<string, number>()
+
+  for (const answer of answers) {
+    if (!Number.isInteger(answer.questionId) || typeof answer.questionId !== 'number' || answer.questionId < 1 || answer.questionId > questionCount) return false
+    if (!Number.isInteger(answer.optionIndex) || typeof answer.optionIndex !== 'number' || answer.optionIndex < 0 || answer.optionIndex > 20) return false
+    if (typeof answer.language !== 'string' || !answer.language.trim() || answer.language.length > 100) return false
+    if (typeof answer.answer !== 'string' || !answer.answer.trim() || answer.answer.length > 500) return false
+
+    questionIds.add(answer.questionId)
+    answerCounts.set(answer.language, (answerCounts.get(answer.language) || 0) + 1)
+  }
+
+  if (questionIds.size !== questionCount) return false
+  return results.every((result) => (answerCounts.get(result.language) ?? 0) === result.score)
 }
 
 const isNonEmptyString = (value: unknown): value is string =>

@@ -15,7 +15,7 @@ type Props = {
   question: string
   options: QuizOption[]
   onBack: () => void
-  onSelect: (language: string) => void
+  onSelect: (language: string, optionIndex: number) => void
   embedded?: boolean
 }
 
@@ -50,7 +50,7 @@ export default function QuizQuestionView({
     if (selectedOption !== null) return
 
     setSelectedOption(index)
-    advanceTimer.current = setTimeout(() => onSelect(language), 240)
+    advanceTimer.current = setTimeout(() => onSelect(language, index), 240)
   }
 
   return (

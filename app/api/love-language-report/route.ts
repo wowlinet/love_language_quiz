@@ -3,9 +3,11 @@ import { i18n, type Locale } from '@/i18n/config'
 import {
   buildProfessionalReportPrompt,
   isProfessionalReportContent,
+  isValidLoveLanguageAnswers,
   isValidLoveLanguageScoreDistribution,
   type ProfessionalReport,
 } from '@/lib/loveLanguageReport'
+import { isValidCompletedAt, submitQuizLead } from '@/lib/quizSubmission'
 
 export const maxDuration = 60
 
@@ -13,6 +15,8 @@ type RequestBody = {
   email?: unknown
   locale?: unknown
   results?: unknown
+  answers?: unknown
+  completedAt?: unknown
   questionCount?: unknown
 }
 
@@ -37,7 +41,7 @@ export async function POST(request: Request) {
   const questionCount = body.questionCount
   const results = body.results
 
-  if (typeof body.email !== 'string' || !emailPattern.test(body.email) || body.email.length > 254) {
+  if (typeof body.email !== 'string' || !emailPattern.test(body.email) || body.email.length > 254 || /^[=+\-]/.test(body.email)) {
     return NextResponse.json({ error: 'Please enter a valid email address.' }, { status: 400 })
   }
 
@@ -49,13 +53,44 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Quiz scores are invalid.' }, { status: 400 })
   }
 
-  const apiKey = process.env.DEEPSEEK_API_KEY
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: 'Professional report generation is not configured yet.' },
-      { status: 503 },
-    )
+  if (!isValidLoveLanguageAnswers(body.answers, questionCount, results)) {
+    return NextResponse.json({ error: 'Quiz answers are invalid.' }, { status: 400 })
   }
+
+  if (!isValidCompletedAt(body.completedAt)) {
+    return NextResponse.json({ error: 'Quiz completion time is invalid.' }, { status: 400 })
+  }
+
+  try {
+    const sortedResults = [...results].sort((a, b) => b.score - a.score)
+    await submitQuizLead(body.email, {
+      quizeType: 'love_language',
+      version: 'v1',
+      completedAt: body.completedAt,
+      locale: locale as Locale,
+      questionCount,
+      engagement_result: {
+        primaryLanguage: sortedResults[0].language,
+        secondaryLanguage: sortedResults[1].language,
+        scores: sortedResults.map((result) => ({
+          language: result.language,
+          score: result.score,
+          percentage: Math.round((result.score / questionCount) * 100),
+        })),
+      },
+      answers: Object.fromEntries(body.answers.map((answer) => [String(answer.questionId), {
+        optionIndex: answer.optionIndex,
+        answer: answer.answer,
+        language: answer.language,
+      }])),
+    })
+  } catch (error) {
+    console.error('Love Language lead submission failed:', error)
+    return NextResponse.json({ error: 'Your details could not be saved. Please try again.' }, { status: 502 })
+  }
+
+  const apiKey = process.env.DEEPSEEK_API_KEY
+  if (!apiKey) return NextResponse.json({ error: 'Professional report generation is not configured yet.' }, { status: 503 })
 
   try {
     const response = await fetch('https://api.deepseek.com/chat/completions', {
@@ -79,7 +114,7 @@ export async function POST(request: Request) {
         max_tokens: 8000,
         stream: false,
       }),
-      signal: AbortSignal.timeout(55_000),
+      signal: AbortSignal.timeout(48_000),
     })
 
     if (!response.ok) {

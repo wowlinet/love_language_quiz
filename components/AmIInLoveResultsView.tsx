@@ -19,6 +19,7 @@ import {
 type Props = {
   locale: Locale
   answers: AmIInLoveAnswer[]
+  completedAt: string
   onRetake: () => void
 }
 
@@ -33,7 +34,7 @@ const copy = {
     insight: 'Your Biggest Relationship Insight', insightText: (strong: string, low: string) => `${strong} is your clearest signal, while ${low} has developed less strongly. The gap matters: real feelings can coexist with uncertainty, idealization or an unmet need for reassurance.`,
     deeper: 'There’s More Behind Your Result', deeperBody: 'Your score answers what you may be feeling. The professional report explores why the pattern is happening and what may help next.', preview: ['Complete five-dimension interpretation', 'Love vs. infatuation vs. attachment', 'How you experience and express care', 'Emotional security pattern', 'Potential blind spots and green flags', 'Personalized next steps', 'Reflection questions'], included: 'Included',
     unlock: 'Unlock Your Personal Love Report', retake: 'Retake assessment', copy: 'Copy result link', copied: 'Link copied', method: 'About this result', methodBody: 'This assessment supports self-reflection. It cannot determine another person’s feelings, diagnose attachment patterns, or replace professional mental-health or relationship support.',
-    modalTitle: 'Create your personal love report', modalBody: 'Enter your email to generate the in-depth analysis. Your email is validated by this site and is not sent to the AI provider.', email: 'Email address', placeholder: 'you@example.com', generate: 'Generate My Report', privacy: 'Your answers—not your email address—are used for the analysis.', generatingTitle: 'Creating your personal love report', generatingBody: 'This usually takes less than a minute. Please keep this window open.', progress: 'Generating your personalized analysis', readyTitle: 'Your report is ready', readyStatus: 'Generation complete', readyBody: 'Your in-depth relationship insight report is ready to read.', view: 'View My Report', errorTitle: "Couldn't generate your report", errorStatus: 'Report unavailable', errorBody: 'Please try again in a moment.', retry: 'Try again', close: 'Close',
+    modalTitle: 'Create your personal love report', modalBody: 'Enter your email to generate the in-depth analysis. We save it with your quiz snapshot so we can deliver and support your report. It is not sent to the AI provider.', email: 'Email address', placeholder: 'you@example.com', generate: 'Generate My Report', privacy: 'Your email and quiz snapshot are saved for report delivery; only your answers are used by the AI.', generatingTitle: 'Creating your personal love report', generatingBody: 'This usually takes less than a minute. Please keep this window open.', progress: 'Generating your personalized analysis', readyTitle: 'Your report is ready', readyStatus: 'Generation complete', readyBody: 'Your in-depth relationship insight report is ready to read.', view: 'View My Report', errorTitle: "Couldn't generate your report", errorStatus: 'Report unavailable', errorBody: 'Please try again in a moment.', retry: 'Try again', close: 'Close',
   },
   de: {
     complete: 'Auswertung abgeschlossen', result: 'Dein Ergebnis', resultLabels: { probably_not_love_yet: 'Wahrscheinlich noch keine Liebe', emotionally_interested: 'Neugierig & emotional interessiert', strong_attraction: 'Starke Anziehung', falling_in_love: 'Du könntest dich verlieben', deeply_in_love: 'Tiefe emotionale Bindung' },
@@ -50,7 +51,7 @@ const copy = {
   },
 }
 
-export default function AmIInLoveResultsView({ locale, answers, onRetake }: Props) {
+export default function AmIInLoveResultsView({ locale, answers, completedAt, onRetake }: Props) {
   const router = useRouter()
   const t = copy[locale]
   const profile = useMemo(() => calculateLoveProfile(answers), [answers])
@@ -117,13 +118,13 @@ export default function AmIInLoveResultsView({ locale, answers, onRetake }: Prop
       const response = await fetch('/api/am-i-in-love-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, locale, answers }),
+        body: JSON.stringify({ email, locale, answers, completedAt }),
         signal: controller.signal,
       })
       if (!response.ok) throw new Error('generation_failed')
       const payload = await response.json() as { report?: AmIInLoveReport }
       if (!payload.report) throw new Error('invalid_report')
-      sessionStorage.setItem(amIInLoveReportStorageKey(locale), JSON.stringify({ report: payload.report, profile, answers }))
+      sessionStorage.setItem(amIInLoveReportStorageKey(locale), JSON.stringify({ report: payload.report, profile, answers, completedAt }))
       if (progressTimer.current !== null) window.clearInterval(progressTimer.current)
       progressTimer.current = null
       setGenerationProgress(100)

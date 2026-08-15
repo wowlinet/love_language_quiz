@@ -21,6 +21,7 @@ const {
   getNextReportProgress,
   isProfessionalReport,
   isProfessionalReportContent,
+  isValidLoveLanguageAnswers,
   isValidLoveLanguageScoreDistribution,
   localeLanguageNames,
   REPORT_PROGRESS_LIMIT,
@@ -120,6 +121,36 @@ assert.equal(isValidLoveLanguageScoreDistribution(validScores, 10), true, 'accep
 assert.equal(isValidLoveLanguageScoreDistribution(validScores, 9), false, 'rejects a mismatched score total')
 assert.equal(isValidLoveLanguageScoreDistribution([...validScores.slice(0, 4), { language: 'A', score: 1 }], 10), false, 'rejects duplicate languages')
 assert.equal(isValidLoveLanguageScoreDistribution(validScores.slice(0, 4), 9), false, 'requires all five languages')
+
+const validAnswers = [
+  ...Array.from({ length: 3 }, (_, index) => ({ questionId: index + 1, optionIndex: 0, language: 'A', answer: `A ${index + 1}` })),
+  ...Array.from({ length: 2 }, (_, index) => ({ questionId: index + 4, optionIndex: 1, language: 'B', answer: `B ${index + 1}` })),
+  ...Array.from({ length: 2 }, (_, index) => ({ questionId: index + 6, optionIndex: 2, language: 'C', answer: `C ${index + 1}` })),
+  ...Array.from({ length: 2 }, (_, index) => ({ questionId: index + 8, optionIndex: 3, language: 'D', answer: `D ${index + 1}` })),
+  { questionId: 10, optionIndex: 4, language: 'E', answer: 'E 1' },
+]
+assert.equal(isValidLoveLanguageAnswers(validAnswers, 10, validScores), true, 'accepts complete answer details matching the score distribution')
+assert.equal(isValidLoveLanguageAnswers(validAnswers.slice(0, 9), 10, validScores), false, 'requires every love-language answer')
+assert.equal(isValidLoveLanguageAnswers(validAnswers.map((answer) => ({ ...answer, language: 'A' })), 10, validScores), false, 'rejects answers that do not match the scores')
+
+const zeroScoreResults = [
+  { language: 'Words of Affirmation', score: 5 },
+  { language: 'Quality Time', score: 5 },
+  { language: 'Receiving Gifts', score: 0 },
+  { language: 'Acts of Service', score: 0 },
+  { language: 'Physical Touch', score: 0 },
+]
+const zeroScoreAnswers = Array.from({ length: 10 }, (_, index) => ({
+  questionId: index + 1,
+  optionIndex: index % 2,
+  language: index % 2 === 0 ? 'Words of Affirmation' : 'Quality Time',
+  answer: `Answer ${index + 1}`,
+}))
+assert.equal(
+  isValidLoveLanguageAnswers(zeroScoreAnswers, 10, zeroScoreResults),
+  true,
+  'accepts score distributions containing unselected languages with zero points',
+)
 
 const progressValues = [REPORT_PROGRESS_START]
 for (let index = 0; index < 40; index += 1) {

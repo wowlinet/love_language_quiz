@@ -29,22 +29,33 @@ export default function AmIInLoveClient({ lang, questions }: Props) {
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [answers, setAnswers] = useState<AmIInLoveAnswer[]>([])
   const [completedAnswers, setCompletedAnswers] = useState<AmIInLoveAnswer[] | null>(null)
+  const [completedAt, setCompletedAt] = useState<string | null>(null)
   const t = ui[lang]
   const buildPath = (path: string) => lang === 'en' ? path : `/${lang}${path}`
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(amIInLoveAnswersStorageKey(lang))
-      if (!saved) return
+      const savedCompletedAt = localStorage.getItem(`amIInLoveTestDate_${lang}`)
+      if (!saved || !savedCompletedAt) return
       const parsed = JSON.parse(saved) as unknown
-      if (isValidAmIInLoveAnswers(parsed, questions.length)) setCompletedAnswers(parsed)
+      if (isValidAmIInLoveAnswers(parsed, questions.length)) {
+        setCompletedAnswers(parsed)
+        setCompletedAt(savedCompletedAt)
+      }
     } catch {
       localStorage.removeItem(amIInLoveAnswersStorageKey(lang))
     }
   }, [lang, questions.length])
 
-  const handleAnswer = (scoreValue: string) => {
-    const nextAnswers = [...answers, { questionId: questions[currentQuestion].id, score: Number(scoreValue) }]
+  const handleAnswer = (scoreValue: string, optionIndex: number) => {
+    const question = questions[currentQuestion]
+    const nextAnswers = [...answers, {
+      questionId: question.id,
+      optionIndex,
+      score: Number(scoreValue),
+      answer: question.options[optionIndex].text,
+    }]
     setAnswers(nextAnswers)
 
     if (currentQuestion < questions.length - 1) {
@@ -52,9 +63,11 @@ export default function AmIInLoveClient({ lang, questions }: Props) {
       return
     }
 
+    const completionTime = new Date().toISOString()
     setCompletedAnswers(nextAnswers)
+    setCompletedAt(completionTime)
     localStorage.setItem(amIInLoveAnswersStorageKey(lang), JSON.stringify(nextAnswers))
-    localStorage.setItem(`amIInLoveTestDate_${lang}`, new Date().toISOString())
+    localStorage.setItem(`amIInLoveTestDate_${lang}`, completionTime)
     window.scrollTo(0, 0)
   }
 
@@ -62,12 +75,14 @@ export default function AmIInLoveClient({ lang, questions }: Props) {
     setCurrentQuestion(0)
     setAnswers([])
     setCompletedAnswers(null)
+    setCompletedAt(null)
     localStorage.removeItem(amIInLoveAnswersStorageKey(lang))
+    localStorage.removeItem(`amIInLoveTestDate_${lang}`)
     window.scrollTo(0, 0)
   }
 
-  if (completedAnswers) {
-    return <AmIInLoveResultsView locale={lang} answers={completedAnswers} onRetake={resetQuiz} />
+  if (completedAnswers && completedAt) {
+    return <AmIInLoveResultsView locale={lang} answers={completedAnswers} completedAt={completedAt} onRetake={resetQuiz} />
   }
 
   const questionOptions = questions[currentQuestion].options.map((option) => ({

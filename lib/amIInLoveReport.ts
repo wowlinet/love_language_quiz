@@ -12,7 +12,9 @@ export type LoveProfileDimensionKey = typeof loveProfileDimensionKeys[number]
 
 export type AmIInLoveAnswer = {
   questionId: number
+  optionIndex: number
   score: number
+  answer: string
 }
 
 export type LoveProfile = {
@@ -161,7 +163,9 @@ export function isValidAmIInLoveAnswers(value: unknown, questionCount = 15): val
   const ids = new Set<number>()
   for (const answer of answers) {
     if (!Number.isInteger(answer.questionId) || typeof answer.questionId !== 'number' || answer.questionId < 1 || answer.questionId > questionCount) return false
+    if (!Number.isInteger(answer.optionIndex) || typeof answer.optionIndex !== 'number' || answer.optionIndex < 0 || answer.optionIndex > 20) return false
     if (!Number.isInteger(answer.score) || typeof answer.score !== 'number' || answer.score < 0 || answer.score > 4) return false
+    if (typeof answer.answer !== 'string' || !answer.answer.trim() || answer.answer.length > 500) return false
     ids.add(answer.questionId)
   }
 

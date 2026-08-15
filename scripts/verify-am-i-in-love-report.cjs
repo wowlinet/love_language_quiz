@@ -23,11 +23,11 @@ const {
   loveProfileDimensionKeys,
 } = moduleUnderTest.exports
 
-const answers = Array.from({ length: 15 }, (_, index) => ({ questionId: index + 1, score: index % 5 }))
+const answers = Array.from({ length: 15 }, (_, index) => ({ questionId: index + 1, optionIndex: index % 5, score: index % 5, answer: `Answer ${index + 1}` }))
 assert.equal(isValidAmIInLoveAnswers(answers), true, 'accepts 15 complete scored answers')
 assert.equal(isValidAmIInLoveAnswers(answers.slice(0, 14)), false, 'requires all 15 answers')
 assert.equal(isValidAmIInLoveAnswers([...answers.slice(0, 14), answers[0]]), false, 'rejects duplicate question ids')
-assert.equal(isValidAmIInLoveAnswers([...answers.slice(0, 14), { questionId: 15, score: 5 }]), false, 'rejects scores outside 0-4')
+assert.equal(isValidAmIInLoveAnswers([...answers.slice(0, 14), { questionId: 15, optionIndex: 4, score: 5, answer: 'Invalid' }]), false, 'rejects scores outside 0-4')
 
 const profile = calculateLoveProfile(answers)
 assert.equal(profile.overallScore, 50, 'calculates normalized overall score')
