@@ -4,7 +4,7 @@ import type { Locale } from '@/i18n/config'
 export const GOOGLE_SHEETS_WEB_APP_URL = process.env.GOOGLE_SHEETS_WEB_APP_URL
   || 'https://script.google.com/macros/s/AKfycbwWyD0FJw1AU4_SISeUGKxeXrDRRRIpkfXLhC7K8dCTwFu20IEy2J6w7OQjFx37Wzqf5Q/exec'
 
-export type QuizType = 'love_language' | 'am_i_in_love'
+export type QuizType = 'love_language' | 'am_i_in_love' | 'crush' | 'does_he_love_me'
 
 export type QuizSnapshot = {
   quizeType: QuizType
