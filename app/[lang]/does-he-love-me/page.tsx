@@ -15,7 +15,6 @@ export default async function LangDoesHeLoveMe({
     <DoesHeLoveMeClient
       lang={locale}
       questions={quizDataModule.loveMeQuestions}
-      results={quizDataModule.loveMeQuizResults}
     />
   )
 }
