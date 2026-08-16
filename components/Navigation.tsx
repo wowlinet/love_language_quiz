@@ -60,7 +60,7 @@ export default function Navigation({ lang = 'en' }: NavigationProps) {
     { name: lang === 'en' ? 'Am I in Love?' : lang === 'de' ? 'Bin ich verliebt?' : lang === 'fr' ? 'Suis-je amoureux ?' : lang === 'es' ? '¿Estoy enamorado?' : 'Я влюблён?', path: '/am-i-in-love' },
     { name: lang === 'en' ? 'Crush Quiz' : lang === 'de' ? 'Schwarm-Quiz' : lang === 'fr' ? 'Quiz Béguin' : lang === 'es' ? 'Test de Enamoramiento' : 'Тест на симпатию', path: '/crush-quiz' },
     { name: lang === 'en' ? 'Does He Love Me?' : lang === 'de' ? 'Liebt er/sie mich?' : lang === 'fr' ? 'M\'aime-t-il/elle ?' : lang === 'es' ? '¿Me ama?' : 'Любит ли он/она меня?', path: '/does-he-love-me' },
-    { name: lang === 'en' ? 'Articles' : lang === 'de' ? 'Artikel' : lang === 'fr' ? 'Articles' : lang === 'es' ? 'Artículos' : 'Статьи', path: '/articles' },
+    { name: lang === 'en' ? 'Learning Center' : lang === 'de' ? 'Lerncenter' : lang === 'fr' ? 'Centre d\'apprentissage' : lang === 'es' ? 'Centro de aprendizaje' : 'Центр обучения', path: '/articles' },
   ]
 
   return (
