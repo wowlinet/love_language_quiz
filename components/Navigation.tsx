@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { i18n, type Locale, localeNames, localeFlags } from '@/i18n/config'
 
 type NavigationProps = {
@@ -12,6 +12,7 @@ type NavigationProps = {
 export default function Navigation({ lang = 'en' }: NavigationProps) {
   const pathname = usePathname()
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   // Extract the path without language prefix
   const getPathWithoutLang = (path: string) => {
@@ -63,14 +64,45 @@ export default function Navigation({ lang = 'en' }: NavigationProps) {
     { name: lang === 'en' ? 'Learning Center' : lang === 'de' ? 'Lerncenter' : lang === 'fr' ? 'Centre d\'apprentissage' : lang === 'es' ? 'Centro de aprendizaje' : 'Центр обучения', path: '/articles' },
   ]
 
+  const menuToggleLabel = {
+    en: { open: 'Open menu', close: 'Close menu' },
+    de: { open: 'Menü öffnen', close: 'Menü schließen' },
+    fr: { open: 'Ouvrir le menu', close: 'Fermer le menu' },
+    es: { open: 'Abrir menú', close: 'Cerrar menú' },
+    ru: { open: 'Открыть меню', close: 'Закрыть меню' },
+  }[lang]
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false)
+    setIsLanguageMenuOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false)
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isMobileMenuOpen])
+
+  const closeMenus = () => {
+    setIsMobileMenuOpen(false)
+    setIsLanguageMenuOpen(false)
+  }
+
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
       <nav>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex">
-              <div className="flex-shrink-0 flex items-center">
-                <Link href={buildPath('/', lang)} className="text-2xl font-bold text-rose-600 font-pacifico">
+          <div className="flex justify-between h-16 gap-2">
+            <div className="flex min-w-0">
+              <div className="flex-shrink min-w-0 flex items-center">
+                <Link href={buildPath('/', lang)} className="text-xl sm:text-2xl font-bold text-rose-600 font-pacifico truncate">
                   Love Language Quiz
                 </Link>
               </div>
@@ -91,13 +123,18 @@ export default function Navigation({ lang = 'en' }: NavigationProps) {
               </div>
             </div>
 
-            {/* Language Switcher */}
-            <div className="flex items-center">
+            {/* Language Switcher + Mobile menu toggle */}
+            <div className="flex items-center shrink-0">
               <div className="relative">
                 <button
-                  onClick={() => setIsLanguageMenuOpen(!isLanguageMenuOpen)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
+                  type="button"
+                  onClick={() => {
+                    setIsLanguageMenuOpen(!isLanguageMenuOpen)
+                    setIsMobileMenuOpen(false)
+                  }}
+                  className="flex items-center gap-2 px-2 sm:px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
                   aria-label="Change language"
+                  aria-expanded={isLanguageMenuOpen}
                 >
                   <span className="text-xl">{localeFlags[lang]}</span>
                   <span className="hidden sm:inline text-sm font-medium text-gray-700">
@@ -143,18 +180,57 @@ export default function Navigation({ lang = 'en' }: NavigationProps) {
                   </>
                 )}
               </div>
+
+              <button
+                type="button"
+                className="sm:hidden relative inline-flex items-center justify-center w-10 h-10 ml-1 rounded-lg text-gray-600 hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 transition-colors"
+                onClick={() => {
+                  setIsMobileMenuOpen(!isMobileMenuOpen)
+                  setIsLanguageMenuOpen(false)
+                }}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="mobile-menu"
+                aria-label={isMobileMenuOpen ? menuToggleLabel.close : menuToggleLabel.open}
+              >
+                <span className="flex flex-col items-center justify-center w-5 h-5" aria-hidden="true">
+                  <span
+                    className={`block h-0.5 w-5 rounded-full bg-current transition-all duration-300 ${
+                      isMobileMenuOpen ? 'translate-y-1.5 rotate-45' : ''
+                    }`}
+                  />
+                  <span
+                    className={`block h-0.5 w-5 rounded-full bg-current my-1 transition-all duration-300 ${
+                      isMobileMenuOpen ? 'opacity-0 scale-x-0' : ''
+                    }`}
+                  />
+                  <span
+                    className={`block h-0.5 w-5 rounded-full bg-current transition-all duration-300 ${
+                      isMobileMenuOpen ? '-translate-y-1.5 -rotate-45' : ''
+                    }`}
+                  />
+                </span>
+              </button>
             </div>
           </div>
         </div>
 
         {/* Mobile menu */}
-        <div className="sm:hidden">
-          <div className="pt-2 pb-3 space-y-1">
+        <div
+          id="mobile-menu"
+          className={`sm:hidden overflow-hidden transition-[max-height,opacity] duration-300 ease-out ${
+            isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
+          }`}
+          aria-hidden={!isMobileMenuOpen}
+          inert={!isMobileMenuOpen ? true : undefined}
+        >
+          <div className="border-t border-gray-100 pt-2 pb-3 space-y-1">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 href={buildPath(item.path, lang)}
-                className={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium ${
+                onClick={closeMenus}
+                tabIndex={isMobileMenuOpen ? 0 : -1}
+                className={`block pl-3 pr-4 py-2.5 border-l-4 text-base font-medium transition-colors ${
                   currentPath === item.path
                     ? 'bg-rose-50 border-rose-500 text-rose-700'
                     : 'border-transparent text-gray-500 hover:bg-gray-50 hover:border-gray-300 hover:text-gray-700'
