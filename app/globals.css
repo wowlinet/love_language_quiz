@@ -1088,7 +1088,8 @@ body {
   transform: translateY(-1px);
 }
 
-.result-unlock .result-primary-button {
+.result-unlock .result-primary-button,
+.am-love-unlock .result-primary-button {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -1099,23 +1100,27 @@ body {
   transition: background 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
-.result-unlock .result-primary-button span {
+.result-unlock .result-primary-button span,
+.am-love-unlock .result-primary-button span {
   font-size: 17px;
   line-height: 1;
   transition: transform 180ms ease;
 }
 
-.result-unlock .result-primary-button:hover {
+.result-unlock .result-primary-button:hover,
+.am-love-unlock .result-primary-button:hover {
   background: linear-gradient(180deg, #f0b759 0%, #e7a43a 55%, #de982c 100%);
   box-shadow: 0 18px 34px rgba(197, 137, 44, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.32);
   transform: translateY(-1px);
 }
 
-.result-unlock .result-primary-button:hover span {
+.result-unlock .result-primary-button:hover span,
+.am-love-unlock .result-primary-button:hover span {
   transform: translateX(3px);
 }
 
-.result-unlock .result-primary-button:focus-visible {
+.result-unlock .result-primary-button:focus-visible,
+.am-love-unlock .result-primary-button:focus-visible {
   outline-color: rgba(216, 143, 36, 0.45);
 }
 
@@ -1127,7 +1132,8 @@ body {
   outline-offset: 3px;
 }
 
-.result-preview-list {
+.result-preview-list,
+.am-love-preview {
   display: grid;
   gap: 0;
   align-content: center;
@@ -1135,7 +1141,8 @@ body {
   border-left: 1px solid rgba(167, 121, 57, 0.32);
 }
 
-.result-preview-list > div {
+.result-preview-list > div,
+.am-love-preview > div {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
   gap: 14px;
@@ -1146,14 +1153,16 @@ body {
   font-size: 15px;
 }
 
-.result-preview-list > div > span:first-child {
+.result-preview-list > div > span:first-child,
+.am-love-preview > div > span {
   color: #c47a1c;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.06em;
 }
 
-.result-preview-status {
+.result-preview-status,
+.am-love-preview small {
   color: #bc9a6c;
   font-size: 11px;
   font-weight: 600;
@@ -1832,48 +1841,41 @@ body {
 }
 
 .am-love-unlock {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 50px;
+  gap: 44px;
   margin-top: 30px;
-  padding: 48px;
-  border-radius: 24px;
-  background: #493331;
-  color: #fffaf6;
-  box-shadow: 0 20px 55px rgba(67, 43, 40, 0.18);
+  padding: 50px 48px;
+  border: 1px solid #f6e0b4;
+  border-radius: 26px;
+  background:
+    radial-gradient(420px 300px at 88% 0%, rgba(255, 253, 246, 0.9) 0%, rgba(255, 253, 246, 0) 68%),
+    linear-gradient(118deg, #fdf7e9 0%, #fae6c3 46%, #f4cd93 100%);
+  color: #44301a;
+  box-shadow: 0 24px 58px rgba(197, 148, 74, 0.22);
 }
 
-.am-love-unlock > div:first-child > p:not(.result-section-number) {
-  margin: 18px 0 28px;
-  color: #e7d9d3;
-  font-size: 15px;
-  line-height: 1.65;
+.am-love-unlock h2 {
+  max-width: 460px;
+  color: #44301a;
+  font-size: clamp(34px, 3.6vw, 44px);
+  line-height: 1.12;
 }
 
-.am-love-preview {
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+.am-love-unlock .result-section-number {
+  color: #c4761d !important;
+  font-size: 13px !important;
 }
 
-.am-love-preview > div {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  min-height: 48px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 13px;
-}
-
-.am-love-preview > div > span {
-  color: #df888a;
-  font-size: 11px;
-}
-
-.am-love-preview small {
-  color: #bda9a3;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.am-love-unlock > div > p:not(.result-section-number) {
+  max-width: 480px;
+  margin: 24px 0 30px;
+  color: #6e5940;
+  font-size: 16px;
+  line-height: 1.7;
 }
 
 .am-love-full-dimensions {
@@ -2546,6 +2548,13 @@ body {
   .am-love-unlock,
   .am-love-full-mix {
     grid-template-columns: 1fr;
+  }
+
+  .am-love-preview {
+    padding-left: 0;
+    border-left: 0;
+    padding-top: 26px;
+    border-top: 1px solid rgba(167, 121, 57, 0.22);
   }
 
   .full-report-cover {
