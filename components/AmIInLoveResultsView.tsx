@@ -250,7 +250,26 @@ export default function AmIInLoveResultsView({ locale, answers, completedAt, onR
         </section>
 
         <section className="am-love-unlock">
-          <div><p className="result-section-number">05</p><h2>{t.deeper}</h2><p>{t.deeperBody}</p><button type="button" className="result-primary-button" onClick={() => setModalState('form')}>{t.unlock}</button></div>
+          <svg className="result-unlock-sparkle" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 2C25.8 15 33 22.2 46 24 33 25.8 25.8 33 24 46 22.2 33 15 25.8 2 24 15 22.2 22.2 15 24 2Z" />
+          </svg>
+          <svg className="result-unlock-branch" viewBox="0 0 130 170" aria-hidden="true">
+            <path d="M8 166C44 146 84 106 110 30" />
+            <ellipse cx="29" cy="151" rx="4.6" ry="12.5" transform="rotate(56 29 151)" />
+            <ellipse cx="22" cy="146" rx="4.6" ry="12.5" transform="rotate(14 22 146)" />
+            <ellipse cx="42" cy="143" rx="4.6" ry="12.5" transform="rotate(60 42 143)" />
+            <ellipse cx="37" cy="138" rx="4.6" ry="12.5" transform="rotate(24 37 138)" />
+            <ellipse cx="59" cy="130" rx="4.6" ry="12.5" transform="rotate(66 59 130)" />
+            <ellipse cx="54" cy="125" rx="4.6" ry="12.5" transform="rotate(30 54 125)" />
+            <ellipse cx="75" cy="114" rx="4.6" ry="12.5" transform="rotate(70 75 114)" />
+            <ellipse cx="71" cy="108" rx="4.6" ry="12.5" transform="rotate(34 71 108)" />
+            <ellipse cx="90" cy="94" rx="4.6" ry="12.5" transform="rotate(72 90 94)" />
+            <ellipse cx="86" cy="88" rx="4.6" ry="12.5" transform="rotate(36 86 88)" />
+            <ellipse cx="106" cy="72" rx="4.6" ry="12.5" transform="rotate(73 106 72)" />
+            <ellipse cx="101" cy="65" rx="4.6" ry="12.5" transform="rotate(37 101 65)" />
+            <ellipse cx="116" cy="46" rx="4.6" ry="12.5" transform="rotate(55 116 46)" />
+          </svg>
+          <div><p className="result-section-number">05</p><h2>{t.deeper}</h2><p>{t.deeperBody}</p><button type="button" className="result-primary-button" onClick={() => setModalState('form')}>{t.unlock}<span aria-hidden="true">→</span></button></div>
           <div className="am-love-preview">{t.preview.map((item, index) => <div key={item}><span>{String(index + 1).padStart(2, '0')}</span><strong>{item}</strong><small>{t.included}</small></div>)}</div>
         </section>
 
