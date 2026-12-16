@@ -185,6 +185,16 @@ export default function Footer({ lang = 'en' }: FooterProps) {
                   {t.qualityTime}
                 </Link>
               </li>
+              <li>
+                <a href="https://attachmentstyles.io" className="hover:text-rose-400 transition-colors">
+                  Attachment Style Quiz
+                </a>
+              </li>
+              <li>
+                <a href="https://enneagramtest.io" className="hover:text-rose-400 transition-colors">
+                  Enneagram Test
+                </a>
+              </li>
             </ul>
           </div>
         </div>
